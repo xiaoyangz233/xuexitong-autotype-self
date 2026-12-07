@@ -714,8 +714,7 @@ class App:
     # -- 交互 ---------------------------------------------------------------
     def _on_mode_change(self):
         mode = self.mode_var.get()
-        if hasattr(self, "pair_chk"):
-            self.pair_chk.configure(state="normal" if mode in ("line", "char") else "disabled")
+        # 勾选框始终可点，避免在“粘贴模式”下显示成未勾选、让人误以为默认没开
         if hasattr(self, "status_var"):
             self.status_var.set(
                 {
