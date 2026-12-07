@@ -268,7 +268,7 @@ xuexitong-autotype-self/
 ├── start.bat                 # 双击启动脚本
 ├── selftest_sim.py           # 仿真测试：模拟自动缩进编辑器，校验四种模式
 ├── docs/
-│   └── preview.png           # 界面截图
+│   └── preview-v1.3.1.png  # 界面截图
 ├── .gitignore
 ├── LICENSE
 └── README.md
