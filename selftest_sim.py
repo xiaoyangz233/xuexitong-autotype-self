@@ -70,7 +70,7 @@ def make_editor(auto_indent=True):
 shift = {"on": False}
 
 
-def sim_install(txt):
+def sim_install(txt, auto_pair=False):
     def fake_press(vk, hold=0.0):
         if vk == m.VK["RETURN"]:
             txt.event_generate("<Return>", when="now")
@@ -86,21 +86,31 @@ def sim_install(txt):
     def fake_ctrl_v():
         txt.insert("insert", m.get_clipboard_text() or "")
 
+    def fake_char(ch):
+        if auto_pair and ch in "\"'":
+            # 模拟编辑器自动补一个配对引号，光标停在两个引号中间
+            pos = txt.index("insert")
+            txt.insert(pos, ch * 2)
+            txt.mark_set("insert", "%s+1c" % pos)
+        else:
+            txt.insert("insert", ch)
+
     m.press = fake_press
     m.key_down = lambda vk: shift.__setitem__("on", True) if vk == m.VK["SHIFT"] else None
     m.key_up = lambda vk: shift.__setitem__("on", False) if vk == m.VK["SHIFT"] else None
-    m.send_char = lambda ch: txt.insert("insert", ch)
+    m.send_char = fake_char
     m.send_ctrl_v = fake_ctrl_v
     m.send_ctrl = lambda vk: None
     m.foreground_pid = lambda: 999999
 
 
-def run_job(mode):
+def run_job(mode, auto_pair=False, pair_quotes=False):
     root, txt = make_editor(auto_indent=True)
-    sim_install(txt)
+    sim_install(txt, auto_pair=auto_pair)
     opts = dict(m.DEFAULT_OPTS)
     opts.update(mode=mode, start_delay=0, char_delay=0, line_delay=0,
-                expand_tabs=True, strip_trailing=True, restore_clipboard=False)
+                expand_tabs=True, strip_trailing=True, restore_clipboard=False,
+                pair_quotes=pair_quotes)
     events = []
     job = m.TypingJob(CODE, opts, lambda k, *a: events.append((k, a)), m.threading.Event())
     job.run()
@@ -124,6 +134,24 @@ for mode in ("paste", "line_paste", "line", "char"):
     out.append(f"[{mode}] {verdict} done={done}")
     if verdict == "MISMATCH":
         out.append("---- 实际 ----\n" + content)
+
+# ---- 3) 引号自动补全的编辑器 -----------------------------------------------
+# 对照：不勾“引号兼容”，逐行键入应当被多出来的引号搞坏
+exact, loose, done, content = run_job("line", auto_pair=True, pair_quotes=False)
+out.append("[line + 自动补引号，未勾兼容] "
+           + ("MATCH" if loose else "预期被破坏（多出引号）"))
+
+# 勾上“引号兼容”后应当恢复正常
+exact, loose, done, content = run_job("line", auto_pair=True, pair_quotes=True)
+out.append("[line + 自动补引号，勾选兼容] "
+           + ("MATCH" if exact else ("MATCH(仅行尾空格)" if loose else "MISMATCH")))
+if not loose:
+    out.append("---- 实际 ----\n" + content)
+
+# 不带自动补全的编辑器，勾了兼容也不应该破坏内容
+exact, loose, done, content = run_job("line", auto_pair=False, pair_quotes=True)
+out.append("[line 普通编辑器，误勾兼容] "
+           + ("MATCH" if exact else ("MATCH(仅行尾空格)" if loose else "MISMATCH")))
 
 with open(os.path.join(HERE, "selftest_result.txt"), "w", encoding="utf-8") as f:
     f.write("\n".join(out))

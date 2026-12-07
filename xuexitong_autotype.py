@@ -24,7 +24,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 APP_NAME = "学习通自动打字"
-VERSION = "1.2"
+VERSION = "1.3"
 BASE_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), APP_NAME)
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 
@@ -337,6 +337,11 @@ class TypingJob(threading.Thread):
                 press(VK["TAB"])
             else:
                 send_char(ch)
+                # 有些网页编辑器会自动补一个配对引号（光标停在两个引号中间）。
+                # 勾选“引号兼容”后，每敲一个引号就把编辑器补出来的那个删掉。
+                if ch in "\"'" and self.opts.get("pair_quotes"):
+                    self.sleep(0.012)
+                    press(VK["DELETE"])
             if delay:
                 self.sleep(delay)
             elif i % 32 == 31 and self._foreground_is_self():
@@ -508,6 +513,7 @@ DEFAULT_OPTS = {
     "strip_trailing": True,
     "restore_clipboard": True,
     "clear_first": True,
+    "pair_quotes": False,
     "strip_fences": False,
 }
 
@@ -624,6 +630,7 @@ class App:
         self.restore_var = tk.BooleanVar(value=self.opts["restore_clipboard"])
         self.fence_var = tk.BooleanVar(value=self.opts["strip_fences"])
         self.clear_first_var = tk.BooleanVar(value=self.opts["clear_first"])
+        self.pair_var = tk.BooleanVar(value=self.opts["pair_quotes"])
 
         ttk.Label(opt, text="开始延时(秒)").grid(row=0, column=0, sticky="w", padx=(10, 2), pady=2)
         ttk.Spinbox(opt, from_=0, to=15, width=4, textvariable=self.start_var).grid(
@@ -658,6 +665,10 @@ class App:
         ttk.Checkbutton(opt, text="去掉 Markdown 代码块标记 ```", variable=self.fence_var).grid(
             row=2, column=0, columnspan=4, sticky="w", padx=(8, 0), pady=(2, 6)
         )
+        self.pair_chk = ttk.Checkbutton(
+            opt, text="引号兼容（编辑器会自动补引号时勾选）", variable=self.pair_var
+        )
+        self.pair_chk.grid(row=2, column=4, columnspan=4, sticky="w", pady=(2, 6))
 
         # 操作
         action = ttk.Frame(r)
@@ -703,6 +714,8 @@ class App:
     # -- 交互 ---------------------------------------------------------------
     def _on_mode_change(self):
         mode = self.mode_var.get()
+        if hasattr(self, "pair_chk"):
+            self.pair_chk.configure(state="normal" if mode in ("line", "char") else "disabled")
         if hasattr(self, "status_var"):
             self.status_var.set(
                 {
@@ -778,6 +791,7 @@ class App:
                 strip_trailing=bool(self.strip_var.get()),
                 restore_clipboard=bool(self.restore_var.get()),
                 clear_first=bool(self.clear_first_var.get()),
+                pair_quotes=bool(self.pair_var.get()),
                 strip_fences=bool(self.fence_var.get()),
             )
         except (tk.TclError, ValueError):
@@ -896,7 +910,10 @@ class App:
             "1) 编辑器的代码提示弹窗开着时，回车会被它吞掉，换行没发生，\n"
             "   后面的内容就挤到上一行，越打越乱。现在每次回车前先按 Esc 关弹窗。\n"
             "2) 编辑框里如果还留着上次的残码，新内容会插在旧内容中间。\n"
-            "   现在开始前会先 Ctrl+A、Delete 清空（可在参数里关掉）。\n\n"
+            "   现在开始前会先 Ctrl+A、Delete 清空（可在参数里关掉）。\n"
+            "3) 编辑器会在你敲引号时自动补一个配对的引号，多出来的那个会被\n"
+            "   回车挤到下一行，报 EOL while scanning string literal。\n"
+            "   勾选“引号兼容”后，每敲一个引号都会自动删掉编辑器补的那个。\n\n"
             "为什么记事本正常、学习通会往右缩进？\n"
             "网页编辑器按回车会自动继承上一行缩进，逐字输入又把源码自带的\n"
             "前导空格再打一遍，于是每行多叠一层。\n\n"
