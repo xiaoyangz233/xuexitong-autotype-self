@@ -8,7 +8,7 @@ import os
 import tkinter as tk
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-spec = importlib.util.spec_from_file_location("xx", os.path.join(HERE, "学习通自动打字.py"))
+spec = importlib.util.spec_from_file_location("xx", os.path.join(HERE, "xuexitong_autotype.py"))
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 

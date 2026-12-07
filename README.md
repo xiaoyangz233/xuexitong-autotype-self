@@ -121,14 +121,14 @@ flowchart TD
 ## 快速开始
 
 ```bash
-git clone <repository-url>
-cd 学习通自动打字
-python 学习通自动打字.py
+git clone https://github.com/xiaoyangz233/xuexitong-autotype-self.git
+cd xuexitong-autotype-self
+python xuexitong_autotype.py
 ```
 
-Windows 下也可以直接双击 `启动.bat`（优先使用 `pythonw` 启动，不弹出控制台）。
+Windows 下也可以直接双击 `start.bat`（优先使用 `pythonw` 启动，不弹出控制台）。
 
-不熟悉 Git 时，可直接在仓库页面点击 **Code → Download ZIP**，解压后运行 `启动.bat`。
+不熟悉 Git 时，可直接在仓库页面点击 **Code → Download ZIP**，解压后运行 `start.bat`。
 
 使用步骤：
 
@@ -251,12 +251,12 @@ v1.2 起，回车前会先按 `Esc` 关闭提示弹窗，并在开始前清空�
 ## 项目结构
 
 ```text
-学习通自动打字/
-├── 学习通自动打字.py      # 主程序（单文件，约 900 行）
-├── 启动.bat               # 双击启动脚本
-├── selftest_sim.py        # 仿真测试：模拟自动缩进编辑器，校验四种模式
+xuexitong-autotype-self/
+├── xuexitong_autotype.py     # 主程序（单文件，约 900 行）
+├── start.bat                 # 双击启动脚本
+├── selftest_sim.py           # 仿真测试：模拟自动缩进编辑器，校验四种模式
 ├── docs/
-│   └── preview.png        # 界面截图
+│   └── preview.png           # 界面截图
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -301,7 +301,7 @@ clipboard ok
 
 ```bash
 python -m pip install pyinstaller
-pyinstaller -F -w -n 学习通自动打字 学习通自动打字.py
+pyinstaller -F -w -n 学习通自动打字 xuexitong_autotype.py
 ```
 
 生成的 `dist\学习通自动打字.exe` 可脱离 Python 运行。`-w` 表示不显示控制台窗口。
