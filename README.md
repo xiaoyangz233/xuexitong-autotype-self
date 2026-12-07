@@ -120,6 +120,23 @@ flowchart TD
 
 ## 快速开始
 
+### 直接下载（推荐）
+
+到 [Releases](https://github.com/xiaoyangz233/xuexitong-autotype-self/releases) 下载
+`xuexitong-autotype-self-v1.3.1_all.zip`，解压后二选一：
+
+- **免安装版**（不需要 Python）：进 `免安装版\学习通自动打字\`，双击 `学习通自动打字.exe`，
+  `_internal` 文件夹必须与 exe 保持同目录；
+- **源码版**（需要 Python 3.8+）：进 `源码版\`，双击 `start.bat`。
+
+安装包完整性可用同页的 `checksums.txt` 校验：
+
+```bat
+certutil -hashfile xuexitong-autotype-self-v1.3.1_all.zip SHA256
+```
+
+### 从源码运行
+
 ```bash
 git clone https://github.com/xiaoyangz233/xuexitong-autotype-self.git
 cd xuexitong-autotype-self
@@ -311,12 +328,17 @@ clipboard ok
 
 ## 打包为可执行文件
 
+推荐打**文件夹版**（不需要在运行时解压到临时目录，启动更快，也更少被杀软误报）：
+
 ```bash
 python -m pip install pyinstaller
-pyinstaller -F -w -n 学习通自动打字 xuexitong_autotype.py
+pyinstaller --noconfirm --onedir --windowed -n 学习通自动打字 xuexitong_autotype.py
 ```
 
-生成的 `dist\学习通自动打字.exe` 可脱离 Python 运行。`-w` 表示不显示控制台窗口。
+产物在 `dist\学习通自动打字\`，分发时把整个文件夹一起打包，`_internal` 不能与 exe 分开。
+
+> 不建议使用 `--onefile`：单文件版每次启动都要先把自身解压到 `%TEMP%\_MEIxxxx`，
+> 一旦临时目录不可写或被安全软件拦截，就会弹出 `Could not create temporary directory!`。
 
 ---
 
