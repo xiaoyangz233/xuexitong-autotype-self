@@ -24,7 +24,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 APP_NAME = "学习通自动打字"
-VERSION = "1.3"
+VERSION = "1.3.1"
 BASE_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), APP_NAME)
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 
@@ -513,7 +513,7 @@ DEFAULT_OPTS = {
     "strip_trailing": True,
     "restore_clipboard": True,
     "clear_first": True,
-    "pair_quotes": False,
+    "pair_quotes": True,
     "strip_fences": False,
 }
 
