@@ -10,7 +10,7 @@
 
 > 纯 Python 标准库实现（`tkinter` + `ctypes`），**零第三方依赖**，无需联网。
 
-![界面预览](docs/preview.png)
+![界面预览](docs/preview-v1.3.1.png)
 
 ---
 
